@@ -1,9 +1,11 @@
 name: Mirror to HuggingFace
 
+# This fork does not mirror to the HuggingFace dataset. Keep the job for reference
+# but never run it on push: it needs the HF_TOKEN repository secret, which a fork
+# does not inherit from upstream. To resume mirroring, restore the push trigger
+# below and set HF_TOKEN in Settings -> Secrets and variables -> Actions.
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 jobs:
   mirror:
