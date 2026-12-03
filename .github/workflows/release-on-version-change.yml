@@ -1,24 +1,22 @@
-# Push to main with a new version in CITATION.cff and this tags it and publishes
-# the release; the Zenodo webhook on this repository then archives that release
-# and mints its DOI. Nothing runs when the version is unchanged, so an ordinary
-# commit never creates a release.
-#
-# Pre-release lines (tags such as v5.0-pre.x) stay manual: CITATION.cff carries
-# the stable version, and this workflow only ever tags that one.
+# DISABLED IN THIS FORK.
+# This fork publishes no versions, tags, GitHub releases or DOIs and has no
+# Zenodo webhook. The original workflow tagged v<version> whenever CITATION.cff
+# changed and let Zenodo archive the release; it is kept here only as a record.
+# The push trigger is removed, permissions are read-only, and the job-level
+# guard makes even a manual workflow_dispatch a no-op. Do not re-enable without
+# reviewing the tag / DOI behaviour first.
 
-name: Release on version change
+name: Release on version change (disabled in fork)
 
 on:
-  push:
-    branches: [main]
-    paths: ['CITATION.cff']
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   release:
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
