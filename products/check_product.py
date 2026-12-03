@@ -15,6 +15,7 @@ The product directory holds exactly one *.ilang.md that is not ACCEPTANCE.ilang.
 Exit code 0 when the check passes, 1 when it fails, 2 when it could not run. Standard library and git only.
 Without --codec the codec is cloned at the pinned commit into a temporary directory and removed afterwards.
 """
+import argparse
 import glob
 import hashlib
 import os
@@ -99,17 +100,19 @@ def check_site(d, url):
 
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    if "--dir" not in args:
-        print(__doc__)
-        sys.exit(2)
-    d = args[args.index("--dir") + 1]
-    if "--iml" in args:
-        codec = args[args.index("--codec") + 1] if "--codec" in args else None
-        sys.exit(check_iml(d, codec))
-    if "--length" in args:
-        sys.exit(check_length(d, int(args[args.index("--length") + 1])))
-    if "--site" in args:
-        sys.exit(check_site(d, args[args.index("--site") + 1]))
-    print(__doc__)
-    sys.exit(2)
+    p = argparse.ArgumentParser(description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--dir", required=True, metavar="DIR", help="product directory")
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--iml", action="store_true", help="check the IML compile / decompile round trip")
+    g.add_argument("--length", type=int, metavar="MAX", help="maximum characters in the product document")
+    g.add_argument("--site", metavar="URL", help="compare the document with the served copy")
+    p.add_argument("--codec", metavar="DIR", help="use a local IML codec checkout")
+    a = p.parse_args()   # argparse exits 2 on a missing or malformed argument, the documented code
+    if a.codec and not a.iml:
+        p.error("--codec applies to --iml only")
+    if a.iml:
+        sys.exit(check_iml(a.dir, a.codec))
+    if a.length is not None:
+        sys.exit(check_length(a.dir, a.length))
+    sys.exit(check_site(a.dir, a.site))

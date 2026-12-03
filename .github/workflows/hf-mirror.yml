@@ -18,23 +18,36 @@ jobs:
           cd /tmp
           git clone https://i-Lang:${HF_TOKEN}@huggingface.co/datasets/i-Lang/iLang-Spec hf-repo
           cd /tmp/hf-repo
+          # Historical names no longer present in this repository; keep clearing them
+          # from the Hub copy, which is not a fresh clone on every run.
           rm -f SPEC-v5.0-PATCH-1.md SPEC-v5.0-PATCH-2.md SPEC-v5.0-PRE.md
           cp $GITHUB_WORKSPACE/SPEC.md .
           cp $GITHUB_WORKSPACE/SPEC-v4.0-FINAL.md .
           cp $GITHUB_WORKSPACE/SPEC-v5.0.md .
           cp $GITHUB_WORKSPACE/SPEC-v4.1-MEDIA-PROFILE.md .
           cp $GITHUB_WORKSPACE/SPEC-v4.2-MEDIA-REGIONS-AND-LAYERS.md .
+          # README.md links these; without them its relative links break on the Hub.
+          cp $GITHUB_WORKSPACE/PROPOSAL-MEDIA-REGIONS-AND-LAYERS.md .
+          cp $GITHUB_WORKSPACE/SEED_COMPLETE.md .
+          cp $GITHUB_WORKSPACE/CITATION.cff .
+          cp $GITHUB_WORKSPACE/.zenodo.json .
           mkdir -p archive && cp $GITHUB_WORKSPACE/archive/*.md archive/
           cp $GITHUB_WORKSPACE/AUTHORS.md .
           cp $GITHUB_WORKSPACE/README.md .
           cp $GITHUB_WORKSPACE/LICENSE .
           cp $GITHUB_WORKSPACE/ilang_judge_validator.py .
           cp $GITHUB_WORKSPACE/ilang_grammar_validator.py .
+          cp $GITHUB_WORKSPACE/symbol_audit.py .
           mkdir -p schema && cp $GITHUB_WORKSPACE/schema/*.json $GITHUB_WORKSPACE/schema/*.py schema/
-          # README.md links runtime/ilang-latest.md, runtime/ and products/. The bundles, their sha256
-          # files and the manifest are the runtime a reader can paste; products/ goes without its two
-          # PNG files, since the Hub refuses binary files that are not stored through LFS or Xet.
-          mkdir -p runtime && cp $GITHUB_WORKSPACE/runtime/*.md $GITHUB_WORKSPACE/runtime/*.sha256 $GITHUB_WORKSPACE/runtime/manifest.json runtime/
+          mkdir -p tools && cp $GITHUB_WORKSPACE/tools/*.py tools/
+          # README.md links runtime/ilang-latest.md, runtime/ and products/. The bundles, their
+          # sha256 files, the manifest and the build inputs are what a reader pastes and verifies.
+          # runtime/versions/ is not mirrored (18 snapshots would dwarf the dataset), so the pinned
+          # URLs in manifest.json resolve on GitHub, not on the Hub. I-Lang-Protocol-Spec-v2.pdf
+          # and the two demo PNGs stay out: the Hub refuses binaries not stored through LFS or
+          # Xet. media-chain C14/C15 (fixed sha256 over those PNGs) cannot run on this mirror
+          # until one of those is enabled; the PDF link in README.md likewise stays broken here.
+          mkdir -p runtime && cp $GITHUB_WORKSPACE/runtime/*.md $GITHUB_WORKSPACE/runtime/*.sha256 $GITHUB_WORKSPACE/runtime/manifest.json $GITHUB_WORKSPACE/runtime/sources.json $GITHUB_WORKSPACE/runtime/build.py runtime/
           cp -r $GITHUB_WORKSPACE/products . && find products -name '*.png' -delete
           git config user.name "ilang-ai"
           git config user.email "ilang-ai@users.noreply.github.com"

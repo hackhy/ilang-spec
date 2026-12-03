@@ -60,13 +60,17 @@ jobs:
       - name: Check that the runtime bundles were built from the sources at this commit
         if: steps.read.outputs.tagged == 'false'
         run: |
-          for bundle in runtime/ilang-full.md runtime/ilang-media-latest.md; do
+          for bundle in runtime/ilang-latest.md runtime/ilang-full.md runtime/ilang-media-latest.md; do
             if ! sed -n -e '/^===== BEGIN /q' -e 's/^[0-9][0-9]*\. \([^:]*\): .* sha256:\([0-9a-f]\{64\}\)$/\2  \1/p' "$bundle" | sha256sum -c -; then
               echo "$bundle was not built from the sources at this commit." >&2
               echo "Wait for the \"runtime: rebuild bundles\" commit on main, then run this workflow again by workflow_dispatch." >&2
               exit 1
             fi
           done
+          # The Contents list pins only the source files. This step also checks each
+          # bundle's own bytes against manifest.json and its .sha256, plus the pinned
+          # snapshot the manifest points at.
+          python3 runtime/build.py --check
 
       - name: Tag and publish the release
         if: steps.read.outputs.tagged == 'false'

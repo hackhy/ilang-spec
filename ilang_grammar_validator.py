@@ -263,12 +263,14 @@ class Linter:
                 continue
             for gm in RE_BRACKET_GROUPS.finditer(mask_quoted(s)):
                 grp, ogrp = gm.group(1), s[gm.start(1):gm.end(1)]
-                head = re.split(r"[:|]", grp, maxsplit=1)[0].strip()
-                rest = grp[len(head):]
+                raw_head = re.split(r"[:|]", grp, maxsplit=1)[0]
+                head = raw_head.strip()
+                head_len = len(raw_head)   # a group may open with whitespace; keep its real width
+                rest = grp[head_len:]
                 if not rest.startswith(":"):
                     continue
-                cut = len(head) + 1 + len(rest[1:].split("|", 1)[0])
-                target = ogrp[len(head) + 1:cut].strip()
+                cut = head_len + 1 + len(rest[1:].split("|", 1)[0])
+                target = ogrp[head_len + 1:cut].strip()
                 if not RE_ENTITY_OK.match(target):
                     continue
                 mods = dict(self.mod_pairs(grp, ogrp))
@@ -502,6 +504,10 @@ class Linter:
         self.scan_entities(i, decl_text)
 
         rest = rest.strip() if rest else ""
+        # §2.4: separators and brackets inside a quoted value are not syntax. Every
+        # structural decision below reads a masked copy; mask_quoted keeps positions,
+        # so an index into `masked` still indexes the original `rest`.
+        masked = mask_quoted(rest)
         if not rest.startswith("{"):
             self.add(ERROR, i + 1, "E300", "::%s header lacks `{`" % name)
             return i + 1
@@ -509,11 +515,11 @@ class Linter:
         # §1.3: full-width ：/｜ as structural separators ⇒ E300. Full-width
         # punctuation is legal inside values, so ： is flagged only when a
         # pipe-delimited field carries no ASCII colon at all.
-        if "｜" in rest:
+        if "｜" in masked:
             self.add(ERROR, i + 1, "E300",
                      "full-width ｜ as structural separator (§1.3) — use ASCII `|`")
-        elif "：" in rest:
-            for seg in rest.strip("{}").split("|"):
+        elif "：" in masked:
+            for seg in masked.strip("{}").split("|"):
                 if "：" in seg and ":" not in seg:
                     self.add(ERROR, i + 1, "E300",
                              "full-width ： as structural separator (§1.3) — use ASCII `:`")
@@ -521,21 +527,21 @@ class Linter:
 
         # narrative double-brace requirement; content brace may span lines
         if name in NARR_DOUBLE:
-            if re.match(r"^\{[^{}]*\}\{.*\}\s*$", rest):
+            if re.match(r"^\{[^{}]*\}\{.*\}\s*$", masked):
                 return self.consume_body(i, name, header_indent, end)
-            if re.match(r"^\{[^{}]*\}\{[^}]*$", rest):
+            if re.match(r"^\{[^{}]*\}\{[^}]*$", masked):
                 return self.consume_brace_span(i, name, rest, end)
             self.add(ERROR, i + 1, "E300",
                      "::%s requires double-brace form ::VERB{addressing}{content} (v3.0 §7)" % name)
             return i + 1
 
         # brace balance on the header line decides the shape
-        balance = rest.count("{") - rest.count("}")
+        balance = masked.count("{") - masked.count("}")
         if balance > 0:
             return self.consume_brace_span(i, name, rest, end)
 
         # inline / header_body; same-line trailing body token permitted
-        close = self.find_close(rest)
+        close = self.find_close(masked)
         trailing = rest[close + 1:].strip() if close >= 0 else ""
 
         im = RE_STATE_INTRO.match(decl_text)
@@ -579,7 +585,7 @@ class Linter:
         # mid-content are content, not structure.
         # The content lines are not parsed as a body, but the span switches no check
         # off: see check_span_line. A wrapped header's closing line is content too.
-        wrapped = not rest.rstrip().endswith("{")
+        wrapped = not mask_quoted(rest).rstrip().endswith("{")
         j = i + 1
         state = {"last_op": False, "opaque": None}
         while j < end:
@@ -824,7 +830,12 @@ class Linter:
         # it never open a group. The target is read back from s, so messages quote it as written.
         for gm in RE_BRACKET_GROUPS.finditer(mask_quoted(s)):
             grp, ogrp = gm.group(1), s[gm.start(1):gm.end(1)]
-            head = re.split(r"[:|]", grp, maxsplit=1)[0].strip()
+            raw_head = re.split(r"[:|]", grp, maxsplit=1)[0]
+            head = raw_head.strip()
+            # `[ READ:@X]` opens with whitespace. Slice with the unstripped width so
+            # the target is read from the right offsets in both grp and ogrp; using
+            # len(head) here silently skipped the target check entirely.
+            head_len = len(raw_head)
             if head in PLACEHOLDER_HEADS:
                 continue
             if head not in VERBS and head not in ALIASES:
@@ -834,11 +845,11 @@ class Linter:
                     self.add(ERROR, lineno, code,
                              "unknown %s `%s` in operation chain" % (what, head))
                 continue
-            rest = grp[len(head):]
+            rest = grp[head_len:]
             target = ""
             if rest.startswith(":"):
-                cut = len(head) + 1 + len(rest[1:].split("|", 1)[0])
-                target = ogrp[len(head) + 1:cut].strip()
+                cut = head_len + 1 + len(rest[1:].split("|", 1)[0])
+                target = ogrp[head_len + 1:cut].strip()
             if target:
                 if target.startswith("@"):
                     if not RE_ENTITY_OK.match(target):
@@ -1083,6 +1094,7 @@ CANON_FILES = ["SPEC.md", "SPEC-v4.0-FINAL.md", "SPEC-v4.1-MEDIA-PROFILE.md",
 def lint_paths(paths, as_json, strict):
     total_err = total_warn = 0
     report = []
+    read_error = False
     for path in paths:
         try:
             # utf-8-sig strips a UTF-8 BOM so raw-mode detection still works
@@ -1097,8 +1109,15 @@ def lint_paths(paths, as_json, strict):
                 print("%s:1 [ERROR E300] file is not valid UTF-8 (§1.3 file_encoding=UTF-8)" % path)
             continue
         except OSError as e:
-            print("cannot read %s: %s" % (path, e), file=sys.stderr)
-            return 2
+            msg = "cannot read %s: %s" % (path, e)
+            print(msg, file=sys.stderr)
+            read_error = True
+            total_err += 1
+            report.append({"file": path, "mode": "unreadable", "errors": 1,
+                           "warnings": 0, "findings": [{
+                               "level": ERROR, "line": 1, "code": "E300",
+                               "message": msg}]})
+            continue
         lt = Linter(path, text)
         findings = lt.run()
         errs = [f for f in findings if f[0] == ERROR]
@@ -1127,6 +1146,8 @@ def lint_paths(paths, as_json, strict):
     else:
         print("\nTOTAL: %d error(s), %d warning(s) in %d file(s)"
               % (total_err, total_warn, len(paths)))
+    if read_error:
+        return 2
     if total_err or (strict and total_warn):
         return 1
     return 0
@@ -1265,6 +1286,22 @@ GOOD_CASES = [
     ("::ILANG::v5.0\n[GEN:@IMG|txt=\"say \\\"hi, x=1\\\" [ok]\",asp=1:1]=>[Ω]",
      "escaped quote inside a quoted value"),
 ]
+
+# §2.4 governs declaration headers too: a brace inside a quoted value is data,
+# not a brace span. The shape checks must read the masked copy, or a legal
+# one-line declaration is refused as an unclosed span.
+GOOD_CASES += [
+    ('::ILANG::v5.0\n::FACT{key:a|value:"{x"|conf:c}',
+     "an opening brace inside a quoted declaration value"),
+    ('::ILANG::v5.0\n::FACT{key:a|value:"}"|conf:c}',
+     "a closing brace inside a quoted declaration value"),
+]
+# Whitespace after `[` must not hide an illegal target: the group is sliced with
+# the unstripped head width. Raw mode, headed by a ::ILANG marker.
+BAD_CASES.append(("::ILANG::v5.0\n::FACT{key:a|value:b|conf:c}\n[ READ:bareword|fmt=json]=>[Ω]",
+                  "E300", "a bareword target behind leading whitespace in an operation group"))
+BAD_CASES.append(("::ILANG::v5.0\n::FACT{key:a|value:b|conf:c}\n[ READ:bareword]",
+                  "E300", "a bareword target behind leading whitespace without a chain"))
 
 WARN_CASES = [
     ("::STATE{@SRC, meaning:redefined}", "E202", "tier-1 rebinding candidate"),

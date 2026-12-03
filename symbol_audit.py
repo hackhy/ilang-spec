@@ -29,6 +29,7 @@ Standard library only.
 """
 
 import argparse
+import os
 import re
 import sys
 
@@ -409,7 +410,10 @@ def cmd_selftest():
 
 def main():
     p = argparse.ArgumentParser(description="iLang v5.0 symbol audit (seal condition S3)")
-    p.add_argument("path", nargs="?", default="SPEC-v5.0.md")
+    default = "SPEC-v5.0.md"
+    if not os.path.exists(default):
+        default = os.path.join(os.path.dirname(os.path.abspath(__file__)), "SPEC-v5.0.md")
+    p.add_argument("path", nargs="?", default=default)
     p.add_argument("--selftest", action="store_true")
     p.add_argument("--verbose", action="store_true")
     a = p.parse_args()

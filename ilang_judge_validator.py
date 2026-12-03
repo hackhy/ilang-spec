@@ -279,7 +279,12 @@ def extract_blocks(text):
 
 # ----------------------------------------------------------------- commands
 def cmd_check(path):
-    text = open(path, encoding="utf-8").read()
+    try:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"cannot read {path}: {e}", file=sys.stderr)
+        return 2
     blocks = extract_blocks(text)
     if not blocks:
         print("no ::JUDGE blocks found")
@@ -393,7 +398,28 @@ def eval_rows(rows):
 
 
 def cmd_eval(path):
-    rows = [json.loads(ln) for ln in open(path, encoding="utf-8") if ln.strip()]
+    rows = []
+    try:
+        with open(path, encoding="utf-8") as f:
+            for lineno, ln in enumerate(f, 1):
+                if not ln.strip():
+                    continue
+                try:
+                    row = json.loads(ln)
+                except json.JSONDecodeError as e:
+                    print(f"{path}:{lineno}: invalid JSON: {e}", file=sys.stderr)
+                    return 2
+                gold = row.get("gold_v") if isinstance(row, dict) else None
+                pred = row.get("pred_v") if isinstance(row, dict) else None
+                if not isinstance(gold, dict) or any(d not in gold for d in DIMS) \
+                        or (isinstance(pred, dict) and any(d not in pred for d in DIMS)):
+                    print(f"{path}:{lineno}: each row needs a gold_v object, and any pred_v "
+                          f"object, with all {len(DIMS)} dimensions", file=sys.stderr)
+                    return 2
+                rows.append(row)
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"cannot read {path}: {e}", file=sys.stderr)
+        return 2
     if not rows:
         print("empty eval file")
         return 1

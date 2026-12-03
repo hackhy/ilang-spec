@@ -122,6 +122,27 @@ def render(name, spec, commit, date):
     return (head + "\n\n" + "\n\n".join(parts) + "\n").encode("utf-8")
 
 
+def guard_pinned(root, vdir, files):
+    """A published pinned URL must never change underneath its readers. The version
+    key is the commit date plus the core bundle hash, so a change confined to a
+    non-core source (v4.1 / v4.2) can otherwise rewrite a released versions/<v>/
+    directory in place. Rebuilding identical bytes stays idempotent; any difference
+    is refused with a message that names the fix."""
+    if not os.path.isdir(os.path.join(root, vdir)):
+        return
+    prefix = vdir + os.sep
+    for rel, data in files.items():
+        if not rel.startswith(prefix):
+            continue
+        path = os.path.join(root, rel)
+        if not os.path.isfile(path):
+            raise SystemExit("refusing to change published pin %s: %s is missing" % (vdir, rel))
+        with open(path, "rb") as f:
+            if f.read() != data:
+                raise SystemExit("refusing to overwrite published pin %s: %s would change; "
+                                 "include every bundle's sha256 in the version key" % (vdir, rel))
+
+
 def build():
     with open(os.path.join(HERE, "sources.json"), encoding="utf-8") as f:
         cfg = json.load(f)
@@ -159,6 +180,7 @@ def build():
         files[os.path.join(vdir, sha_file)] = files[sha_file]
     files[os.path.join(vdir, "manifest.json")] = (json.dumps(pinned, indent=2) + "\n").encode()
 
+    guard_pinned(HERE, vdir, files)
     for rel, data in files.items():
         path = os.path.join(HERE, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)

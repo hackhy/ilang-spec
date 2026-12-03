@@ -52,3 +52,11 @@ jobs:
         run: python ilang_grammar_validator.py --lint $(find products -name '*.ilang.md') --strict
       - name: Products IML round trip
         run: for d in products/*/; do python products/check_product.py --dir "$d" --iml || exit 1; done
+      # The bundles are checked in. Without this step a hand edit to a bundle, its
+      # .sha256 or manifest.json survives every push until runtime.yml rebuilds them.
+      - name: Runtime bundles match the manifest and their sha256 files
+        run: python runtime/build.py --check
+      # The SOUL wrapper is named by its ACCEPTANCE items but is otherwise never run;
+      # keep it in step with the shared product checks on every push.
+      - name: SOUL wrapper stays in step with the shared product checks
+        run: python products/soul/check_iml.py --length
