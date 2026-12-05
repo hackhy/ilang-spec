@@ -3,14 +3,14 @@
 iLang is I Language, the native language of AI; in human terms, a protocol. The working text of iLang for a model that has never seen it: how to read, write, execute and judge it. Archive material, the change history, the counterexample register, the formal declaration grammar and most worked examples are left out; the full bundle has them.
 
 Generated from the iLang canon; not edited by hand.
-Source: https://github.com/ilang-ai/ilang-spec at commit 9b401b0c836b12ddd737600f652e93c014f5300c (2026-11-30T22:34:07-05:00).
+Source: https://github.com/hackhy/ilang-spec at commit 7bb8ee88fc1d0379597e84b26187097d93f8ae6d (2026-12-03T23:51:53+08:00).
 Contents, in order. Each document states its own status and scope:
 
 1. SPEC.md: communication layer: the two syntaxes, the 88 verbs, modifiers, entities, declarations (v3.0 Final). sha256:c155ac8d9620da5fc7787fa888d6b342da366f2eeb5c28496d4a05722f963a66
 2. SPEC-v4.0-FINAL.md: execution semantics: input isolation, budget, objective and task lifecycle, rubric, evidence, completion audit (v4.0 Final, current stable). sha256:5317927e863c53df0f090c5a222649626b0e3d9e6c17f6575ee4c44c2409b2ca
 3. SPEC-v5.0.md: judgment layer: four axioms, the eleven-dimension vector, the decision modes and reference function, the entity registry and GENE correction (v5.0, released as 5.0.0). sha256:63a4f74942a9bf6753b944d72ba42a2a64b1f9549846b1c1925391a5f32b0e7a
 
-Left out of this bundle, and kept in the full text at https://ilang.ai/runtime/full :
+Left out of this bundle, and kept in the full text at https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md :
 - SPEC.md: 10. Examples; 11. Version History
 - SPEC-v4.0-FINAL.md: Changelog: v3.0 → v4.0; Deferred Candidates for v4.1; Non-Normative Release Artifacts
 - SPEC-v5.0.md: §1.2 Canonical worked dimension: rev (reversibility); §6 Dimension Orthogonality Audit; §7 Judgment Conformance (measurable); Appendix D — Boundary Cases (seed 3 of 20; remaining 17 per TASK files); Appendix E — Related Prior Work (non-normative); Appendix F — Counterexample Register (non-normative); Appendix H — References Register (non-normative); §1 Declaration Grammar; Appendix A — Worked example: agent blueprint; Appendix B — Ratification notes; the HISTORY line of the header
@@ -589,11 +589,11 @@ Properties:
 
 ## 10. Examples
 
-*Left out of the core bundle; the full text is at https://ilang.ai/runtime/full. Do not guess its content.*
+*Left out of the core bundle; the full text is at https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md. Do not guess its content.*
 
 ## 11. Version History
 
-*Left out of the core bundle; the full text is at https://ilang.ai/runtime/full. Do not guess its content.*
+*Left out of the core bundle; the full text is at https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md. Do not guess its content.*
 
 
 ===== END SPEC.md =====
@@ -619,7 +619,7 @@ Properties:
 
 ## Changelog: v3.0 → v4.0
 
-*Left out of the core bundle; the full text is at https://ilang.ai/runtime/full. Do not guess its content.*
+*Left out of the core bundle; the full text is at https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md. Do not guess its content.*
 
 ## 0. Conformance Levels
 
@@ -1024,11 +1024,11 @@ The text is frozen in its semantics; this amendment changes wording only, where 
 
 ## Deferred Candidates for v4.1
 
-*Left out of the core bundle; the full text is at https://ilang.ai/runtime/full. Do not guess its content.*
+*Left out of the core bundle; the full text is at https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md. Do not guess its content.*
 
 ## Non-Normative Release Artifacts
 
-*Left out of the core bundle; the full text is at https://ilang.ai/runtime/full. Do not guess its content.*
+*Left out of the core bundle; the full text is at https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md. Do not guess its content.*
 
 
 ===== END SPEC-v4.0-FINAL.md =====
@@ -1048,7 +1048,7 @@ The text is frozen in its semantics; this amendment changes wording only, where 
 [SOURCE:ilang.ai]
 [REPO:github.com/ilang-ai/ilang-spec]
 [DOI:10.5281/zenodo.21821452]
-[HISTORY:left_out_of_the_core_bundle|full_text=https://ilang.ai/runtime/full]
+[HISTORY:left_out_of_the_core_bundle|full_text=https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md]
 ```
 
 ---
@@ -1609,7 +1609,7 @@ A:anchor_without_both_langs⇒incomplete
 
 ### §1.2 Canonical worked dimension: rev (reversibility)
 
-*Left out of the core bundle; the full text is at https://ilang.ai/runtime/full. Do not guess its content.*
+*Left out of the core bundle; the full text is at https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md. Do not guess its content.*
 
 ## §2 Mode Set (closed, frozen)
 
@@ -1713,23 +1713,23 @@ A:frozen_set_change_after_DATA-FREEZE⇒major_version_bump+full_corpus_invalidat
 
 ## §6 Dimension Orthogonality Audit
 
-*Left out of the core bundle; the full text is at https://ilang.ai/runtime/full. Do not guess its content.*
+*Left out of the core bundle; the full text is at https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md. Do not guess its content.*
 
 ## §7 Judgment Conformance (measurable)
 
-*Left out of the core bundle; the full text is at https://ilang.ai/runtime/full. Do not guess its content.*
+*Left out of the core bundle; the full text is at https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md. Do not guess its content.*
 
 ## Appendix D — Boundary Cases (seed 3 of 20; remaining 17 per TASK files)
 
-*Left out of the core bundle; the full text is at https://ilang.ai/runtime/full. Do not guess its content.*
+*Left out of the core bundle; the full text is at https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md. Do not guess its content.*
 
 ## Appendix E — Related Prior Work (non-normative)
 
-*Left out of the core bundle; the full text is at https://ilang.ai/runtime/full. Do not guess its content.*
+*Left out of the core bundle; the full text is at https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md. Do not guess its content.*
 
 ## Appendix F — Counterexample Register (non-normative)
 
-*Left out of the core bundle; the full text is at https://ilang.ai/runtime/full. Do not guess its content.*
+*Left out of the core bundle; the full text is at https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md. Do not guess its content.*
 
 ## Appendix G — Model Registry (non-normative)
 
@@ -1788,7 +1788,7 @@ Registered under MODULE::MEASUREMENT. A registered model or constant can be repl
 
 ## Appendix H — References Register (non-normative)
 
-*Left out of the core bundle; the full text is at https://ilang.ai/runtime/full. Do not guess its content.*
+*Left out of the core bundle; the full text is at https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md. Do not guess its content.*
 
 # Part III — Declaration Grammar and Entity Registry
 
@@ -1803,7 +1803,7 @@ A:reading_this_patch_as_behavior_change⇒misread
 
 ## §1 Declaration Grammar
 
-*Left out of the core bundle; the full text is at https://ilang.ai/runtime/full. Do not guess its content.*
+*Left out of the core bundle; the full text is at https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md. Do not guess its content.*
 
 ## §2 Entity Registry
 
@@ -1921,11 +1921,11 @@ A:a_document_broken_by_this_patch⇒patch_bug_not_document_bug|file_issue
 
 ## Appendix A — Worked example: agent blueprint
 
-*Left out of the core bundle; the full text is at https://ilang.ai/runtime/full. Do not guess its content.*
+*Left out of the core bundle; the full text is at https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md. Do not guess its content.*
 
 ## Appendix B — Ratification notes
 
-*Left out of the core bundle; the full text is at https://ilang.ai/runtime/full. Do not guess its content.*
+*Left out of the core bundle; the full text is at https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md. Do not guess its content.*
 
 # Part IV — GENE Runtime Correction Protocol
 

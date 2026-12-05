@@ -3,7 +3,7 @@
 The complete text of the three core documents, for a model or a person that needs a part the core bundle leaves out.
 
 Generated from the iLang canon; not edited by hand.
-Source: https://github.com/ilang-ai/ilang-spec at commit 9b401b0c836b12ddd737600f652e93c014f5300c (2026-11-30T22:34:07-05:00).
+Source: https://github.com/hackhy/ilang-spec at commit 7bb8ee88fc1d0379597e84b26187097d93f8ae6d (2026-12-03T23:51:53+08:00).
 Contents, in order. Each document states its own status and scope:
 
 1. SPEC.md: communication layer: the two syntaxes, the 88 verbs, modifiers, entities, declarations (v3.0 Final). sha256:c155ac8d9620da5fc7787fa888d6b342da366f2eeb5c28496d4a05722f963a66

@@ -17,6 +17,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+# This fork publishes its own runtime; one value feeds the bundle header and
+# manifest.json's source_repo.
+REPO = "https://github.com/hackhy/ilang-spec"
 
 
 def sha256(data):
@@ -113,7 +116,7 @@ def render(name, spec, commit, date):
         spec["purpose"],
         "",
         "Generated from the iLang canon; not edited by hand.",
-        "Source: https://github.com/ilang-ai/ilang-spec at commit %s (%s)." % (commit, date),
+        "Source: %s at commit %s (%s)." % (REPO, commit, date),
         "Contents, in order. Each document states its own status and scope:",
         "",
         *index,
@@ -163,7 +166,7 @@ def build():
                 # the single-bundle fields a minimal client reads (loader book 4); bundles has them all
                 "bundle_url": bundles["core"]["url"],
                 "sha256_url": "%s/%s" % (cfg["raw_base"], core_file.replace(".md", ".sha256")),
-                "source_repo": "https://github.com/ilang-ai/ilang-spec",
+                "source_repo": REPO,
                 "source_commit": commit, "commit": commit, "updated_at": date, "bundles": bundles,
                 "pinned": "%s/versions/%s/manifest.json" % (cfg["raw_base"], version)}
     files["manifest.json"] = (json.dumps(manifest, indent=2) + "\n").encode()

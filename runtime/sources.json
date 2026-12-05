@@ -1,7 +1,7 @@
 {
   "brand": "iLang",
   "runtime_schema": 1,
-  "raw_base": "https://runtime.ilang.app",
+  "raw_base": "https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime",
   "bundles": {
     "core": {
       "file": "ilang-latest.md",
@@ -44,7 +44,7 @@
           ]
         }
       ],
-      "full_text": "https://ilang.ai/runtime/full"
+      "full_text": "https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/ilang-full.md"
     },
     "full": {
       "file": "ilang-full.md",
