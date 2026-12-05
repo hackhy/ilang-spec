@@ -1,0 +1,44 @@
+{
+  "brand": "iLang",
+  "runtime_schema": 1,
+  "channel": "pinned",
+  "version": "2026.12.05-f77fa12606d3",
+  "bundle_url": "https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/versions/2026.12.05-f77fa12606d3/ilang-latest.md",
+  "sha256_url": "https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/versions/2026.12.05-f77fa12606d3/ilang-latest.sha256",
+  "source_repo": "https://github.com/hackhy/ilang-spec",
+  "source_commit": "4dbe088cb0069ebc681f89e43b03d7e3ba98fe81",
+  "commit": "4dbe088cb0069ebc681f89e43b03d7e3ba98fe81",
+  "updated_at": "2026-12-05T20:25:11+08:00",
+  "bundles": {
+    "core": {
+      "url": "https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/versions/2026.12.05-f77fa12606d3/ilang-latest.md",
+      "sha256": "f77fa12606d34c371c62c3e246ebc963214c240d32420ca11c1e4d3f85eeec64",
+      "bytes": 114062,
+      "sources": [
+        "SPEC.md",
+        "SPEC-v4.0-FINAL.md",
+        "SPEC-v5.0.md"
+      ]
+    },
+    "full": {
+      "url": "https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/versions/2026.12.05-f77fa12606d3/ilang-full.md",
+      "sha256": "31d884b0a7176039fcd2e893c60b1f4a2295074298d620e15067b2c73ddf917f",
+      "bytes": 204170,
+      "sources": [
+        "SPEC.md",
+        "SPEC-v4.0-FINAL.md",
+        "SPEC-v5.0.md"
+      ]
+    },
+    "media": {
+      "url": "https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/versions/2026.12.05-f77fa12606d3/ilang-media-latest.md",
+      "sha256": "e4bbb1aac5547a0a233614d7ad0125b04296eef5411641a28de99cf878d9be59",
+      "bytes": 64145,
+      "sources": [
+        "SPEC-v4.1-MEDIA-PROFILE.md",
+        "SPEC-v4.2-MEDIA-REGIONS-AND-LAYERS.md"
+      ]
+    }
+  },
+  "pinned": "https://raw.githubusercontent.com/hackhy/ilang-spec/main/runtime/versions/2026.12.05-f77fa12606d3/manifest.json"
+}

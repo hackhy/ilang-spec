@@ -3,7 +3,7 @@
 iLang is I Language, the native language of AI; in human terms, a protocol. The working text of iLang for a model that has never seen it: how to read, write, execute and judge it. Archive material, the change history, the counterexample register, the formal declaration grammar and most worked examples are left out; the full bundle has them.
 
 Generated from the iLang canon; not edited by hand.
-Source: https://github.com/hackhy/ilang-spec at commit 7bb8ee88fc1d0379597e84b26187097d93f8ae6d (2026-12-03T23:51:53+08:00).
+Source: https://github.com/hackhy/ilang-spec at commit 4dbe088cb0069ebc681f89e43b03d7e3ba98fe81 (2026-12-05T20:25:11+08:00).
 Contents, in order. Each document states its own status and scope:
 
 1. SPEC.md: communication layer: the two syntaxes, the 88 verbs, modifiers, entities, declarations (v3.0 Final). sha256:c155ac8d9620da5fc7787fa888d6b342da366f2eeb5c28496d4a05722f963a66
