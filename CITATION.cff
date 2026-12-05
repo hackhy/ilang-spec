@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this specification, please cite it as below."
-title: "iLang Protocol Specification"
+title: "iLang Protocol Specification (personal fork)"
 abstract: >-
   iLang is I Language, the native language of AI; in human terms, a protocol. It defines a formal vocabulary
   of 88 verbs, 29 core modifiers plus a 20-key media profile, 25 entities
@@ -14,7 +14,9 @@ abstract: >-
   header. v4.1
   registers image, video and audio generation intent as a target-gated modifier
   profile and a dedicated artifact entity tier. v4.2 adds media regions, masks
-  and image layers on the v4 line with no new verb, key or entity.
+  and image layers on the v4 line with no new verb, key or entity. This
+  repository is an independent personal fork and publishes no releases or DOIs;
+  the text above describes the upstream canon it is derived from.
 type: software
 authors:
   - given-names: "Long Quan"
@@ -22,12 +24,8 @@ authors:
     alias: "静水流深"
     orcid: "https://orcid.org/0009-0004-4540-8082"
     affiliation: "iLang Inc."
-identifiers:
-  - type: doi
-    value: 10.5281/zenodo.21821452
-    description: "Concept DOI (always resolves to the latest version)"
-repository-code: "https://github.com/ilang-ai/ilang-spec"
-url: "https://ilang.ai"
+repository-code: "https://github.com/hackhy/ilang-spec"
+url: "https://github.com/hackhy/ilang-spec"
 license: MIT
 version: "5.1.3"
 date-released: 2026-11-30

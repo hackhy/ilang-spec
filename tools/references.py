@@ -3,9 +3,9 @@
 
     python tools/references.py generate    rewrite .zenodo.json (references, related identifiers with relation
                                            "references") and the references: block of CITATION.cff from the register
-    python tools/references.py check       exit 1 when the metadata cites a work the register does not list, or when
-                                           the generated form differs from the files (run generate first)
-    python tools/references.py list        print the register as plain citations
+    python tools/references.py check       exit 1 when the metadata cites a work the register does not list,
+                                           when its identity fields point upstream again, or when the
+                                           generated form differs from the files (run generate first)
 
 Reads only Appendix H: one ::FACT{key:REF-nnn|doi:…|relation:…|used_by:…} per work, with T: lines cite=, authors=,
 type=…|year=…, and takes= or contrast=. Underscores in values stand for spaces. Structural relations of the deposit
@@ -22,6 +22,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC = os.path.join(ROOT, "SPEC-v5.0.md")
 ZENODO = os.path.join(ROOT, ".zenodo.json")
 CFF = os.path.join(ROOT, "CITATION.cff")
+FORK_REPO = "https://github.com/hackhy/ilang-spec"
+UPSTREAM_IDS = ("ilang.ai", "github.com/ilang-ai/ilang-spec",
+                "runtime.ilang.app", "research.ilang.ai")
 
 RESOURCE = {"article": "publication-article", "preprint": "publication-preprint", "conference-paper": "publication-conferencepaper",
             "book": "publication-book", "standard": "publication-other", "software": "software"}
@@ -123,6 +126,25 @@ def write_lf(path, text):
     io.open(path, "w", encoding="utf-8", newline="\n").write(text)
 
 
+def identity_problems(z, cff_text):
+    """This fork must not advertise upstream services as its own identifiers.
+    Appendix H governs the references; this governs the deposit's own identity
+    fields, so a later edit cannot quietly re-attach the fork to upstream."""
+    bad = []
+    lines = cff_text.splitlines()
+    for label in ("repository-code", "url"):
+        hits = [l for l in lines if l.startswith(label + ": ")]
+        if not hits or hits[0].split(": ", 1)[1].strip() != chr(34) + FORK_REPO + chr(34):
+            bad.append("CITATION.cff " + label + " must be " + FORK_REPO)
+    for r in z.get("related_identifiers", []):
+        if r.get("relation") == "references":
+            continue
+        ident = r.get("identifier", "")
+        if any(h in ident for h in UPSTREAM_IDS):
+            bad.append("structural related identifier points upstream: " + ident)
+    return bad
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "list"
     entries = register(read(SPEC))
@@ -140,6 +162,8 @@ def main():
         known = {e["doi"] for e in entries if e["doi"]} | {e["also_doi"] for e in entries if e["also_doi"]} | {e["url"] for e in entries if e["url"]}
         bad = 0
         z = json.loads(read(ZENODO))
+        for msg in identity_problems(z, read(CFF).replace(chr(13)+chr(10), chr(10))):
+            print('identity: ' + msg); bad += 1
         for r in z.get("related_identifiers", []):
             if r.get("relation") == "references" and r.get("identifier") not in known:
                 print("not in Appendix H: .zenodo.json related identifier %s" % r.get("identifier")); bad += 1
