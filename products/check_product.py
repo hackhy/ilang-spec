@@ -12,20 +12,23 @@
         the file served at URL is byte-identical to <NAME>.ilang.md
 
 The product directory holds exactly one *.ilang.md that is not ACCEPTANCE.ilang.md, and one *.iml beside it.
-Exit code 0 when the check passes, 1 when it fails, 2 when it could not run. Standard library and git only.
-Without --codec the codec is cloned at the pinned commit into a temporary directory and removed afterwards.
+Exit code 0 when the check passes, 1 when it fails, 2 when it could not run. Standard library
+only; git is needed just to identify a --codec checkout.
+Without --codec the vendored runtime subset of the reference codec (vendor/iml-protocol,
+pinned by its PIN file) is used, so the round trip needs no network.
 """
 import argparse
 import glob
 import hashlib
 import os
-import shutil
 import subprocess
 import sys
-import tempfile
 import urllib.request
 
-CODEC_REPO = "https://github.com/ilang-ai/iml-protocol.git"
+# Vendored from ilang-ai/iml-protocol at CODEC_PIN; only iml/ and registry/, the
+# runtime subset, are kept. PIN records the commit the copy came from.
+VENDOR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                      "vendor", "iml-protocol")
 CODEC_PIN = "98972e746cc900bd645ab367a7977a746f8482e1"  # iml-protocol, 0.6.0 (2026-11-08): the 0.6 registry, ::EXCLUDE as EX, the #iml/0.6/ header
 
 
@@ -55,27 +58,30 @@ def codec_run(codec, args, path):
     return r.stdout.replace(b"\r\n", b"\n")
 
 
+def codec_pin(codec):
+    """The commit a codec directory came from: a vendored copy carries a PIN
+    file, a --codec checkout is read from git."""
+    pin = os.path.join(codec, "PIN")
+    if os.path.isfile(pin):
+        with open(pin, encoding="utf-8") as f:
+            return f.read().strip()
+    r = subprocess.run(["git", "-C", codec, "rev-parse", "HEAD"],
+                       capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
 def check_iml(d, codec):
     ilang, iml = files(d)
-    tmp = None
-    if codec is None:
-        tmp = tempfile.mkdtemp(prefix="iml-codec-")
-        codec = os.path.join(tmp, "iml-protocol")
-        subprocess.run(["git", "clone", "-q", CODEC_REPO, codec], check=True)
-        subprocess.run(["git", "-C", codec, "checkout", "-q", CODEC_PIN], check=True)
-    try:
-        head = subprocess.run(["git", "-C", codec, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-        if head != CODEC_PIN:
-            print("codec is at %s, the pin is %s" % (head[:12], CODEC_PIN[:12]))
-            return 2
-        ok1 = codec_run(codec, ["compile", "--document"], ilang) == read(iml)
-        print("compile %s == %s: %s" % (os.path.basename(ilang), os.path.basename(iml), "yes" if ok1 else "NO"))
-        ok2 = no_blank(codec_run(codec, ["decompile"], iml)) == no_blank(read(ilang))
-        print("decompile %s == %s (blank lines aside): %s" % (os.path.basename(iml), os.path.basename(ilang), "yes" if ok2 else "NO"))
-        return 0 if ok1 and ok2 else 1
-    finally:
-        if tmp:
-            shutil.rmtree(tmp, ignore_errors=True)
+    codec = codec or VENDOR
+    head = codec_pin(codec)
+    if head != CODEC_PIN:
+        print("codec is at %s, the pin is %s" % (head[:12], CODEC_PIN[:12]))
+        return 2
+    ok1 = codec_run(codec, ["compile", "--document"], ilang) == read(iml)
+    print("compile %s == %s: %s" % (os.path.basename(ilang), os.path.basename(iml), "yes" if ok1 else "NO"))
+    ok2 = no_blank(codec_run(codec, ["decompile"], iml)) == no_blank(read(ilang))
+    print("decompile %s == %s (blank lines aside): %s" % (os.path.basename(iml), os.path.basename(ilang), "yes" if ok2 else "NO"))
+    return 0 if ok1 and ok2 else 1
 
 
 def check_length(d, limit):
@@ -107,7 +113,7 @@ if __name__ == "__main__":
     g.add_argument("--iml", action="store_true", help="check the IML compile / decompile round trip")
     g.add_argument("--length", type=int, metavar="MAX", help="maximum characters in the product document")
     g.add_argument("--site", metavar="URL", help="compare the document with the served copy")
-    p.add_argument("--codec", metavar="DIR", help="use a local IML codec checkout")
+    p.add_argument("--codec", metavar="DIR", help="use a local IML codec checkout instead of the vendored copy")
     a = p.parse_args()   # argparse exits 2 on a missing or malformed argument, the documented code
     if a.codec and not a.iml:
         p.error("--codec applies to --iml only")
