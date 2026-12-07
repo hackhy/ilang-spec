@@ -60,3 +60,10 @@ jobs:
       # keep it in step with the shared product checks on every push.
       - name: SOUL wrapper stays in step with the shared product checks
         run: python products/soul/check_iml.py --length
+      # Appendix F publishes its own unresolved counterexamples. Keep the header,
+      # the register and the frozen f_v5 constants in step, and never let the open
+      # set grow without an explicit baseline update.
+      - name: Counterexample closure gate (Appendix F)
+        run: |
+          python tools/counterexamples.py --selftest
+          python tools/counterexamples.py --check

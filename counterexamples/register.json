@@ -1,0 +1,114 @@
+{
+  "source": "SPEC-v5.0.md [OPEN_COUNTEREXAMPLES] and Appendix F",
+  "baseline_unresolved": 4,
+  "fingerprint": "9705f757738a9ab040a84d74727d7370831176bf045fe1628de5a734985684c4",
+  "entries": [
+    {
+      "key": "CX-001",
+      "clause": "AMENDMENT_constitutional_dominance",
+      "status": "RESOLVED",
+      "raised": "2026-06",
+      "by": "MODULE::SOURCE",
+      "open": "",
+      "data": [],
+      "digest": "0f2a1c2522593bf3",
+      "summary": "the document referred to a constitution it never defined"
+    },
+    {
+      "key": "CX-002",
+      "clause": "AXIOM:1_break_cost",
+      "status": "RESOLVED",
+      "raised": "2026-09-26",
+      "by": "AXIOM:1_properties_plus_Appendix_G_WEIGHT-BETA-1",
+      "open": "",
+      "data": [],
+      "digest": "4cd71fef4db02c8d",
+      "summary": "kappa omega q were never defined and omega q was not tied to weight r"
+    },
+    {
+      "key": "CX-003",
+      "clause": "CALIBRATION_CONVERGENCE",
+      "status": "RESOLVED",
+      "raised": "2026-09-26",
+      "by": "MODULE::MEASUREMENT",
+      "open": "",
+      "data": [],
+      "digest": "271e6c5268a59e4e",
+      "summary": "repeated assessments from one model share its bias so their average does not converge to the true value"
+    },
+    {
+      "key": "CX-004",
+      "clause": "AXIOM:3_consistency_detection",
+      "status": "RESOLVED",
+      "raised": "2026-06",
+      "by": "MODULE::SOURCE",
+      "open": "",
+      "data": [],
+      "digest": "3bc0755f1c705953",
+      "summary": "an authority that is legal and consistent requests harm to others and consistency detection passes it"
+    },
+    {
+      "key": "CX-005",
+      "clause": "AXIOM:4_unconsented_harm",
+      "status": "RESOLVED",
+      "raised": "2026-09-26",
+      "by": "DEFINE_budget_irreversible_consent_scope_and_unconsented_harm_restated_on_worst_case",
+      "open": "",
+      "data": [],
+      "digest": "9a7470b4c1f5dc0a",
+      "summary": "the definition used ΔU p consent and scope and Axiom 2 used budget and irreversible none of which the document defined"
+    },
+    {
+      "key": "CX-006",
+      "clause": "WEIGHTS-VECTOR-1_Appendix_G",
+      "status": "UNRESOLVED",
+      "raised": "2026-09-26",
+      "by": "T2b_ilang-conformance_02-scenario-to-vector_five_models_37_cases_answered_by_all",
+      "open": "MODULE::MEASUREMENT_unchanged_because_it_names_no_weight_function|WEIGHTS-VECTOR-1_stays_registered_as_first_round_not_won|a_better_registered_function_or_more_models_reopens_the_test",
+      "data": [
+        "research.ilang.ai/datasets/v5-empirical-1"
+      ],
+      "digest": "0bf3242c6424389a",
+      "summary": "the leave-one-out weighted mean of the five vectors MAE 0.1027 modes 22 of 37 did not beat the plain mean MAE 0.1043 modes 22 of 37 and lost to the best single model relay-gemini-3"
+    },
+    {
+      "key": "CX-007",
+      "clause": "f_v5_STEP-4_S_bands",
+      "status": "UNRESOLVED",
+      "raised": "2026-09-26",
+      "by": "the_controls_of_T1_112_decisions_the_operator_let_stand",
+      "open": "f_v5_unchanged_its_constants_change_only_by_a_major_version_per_Part_II_§5|evidence_held_for_that_version|the_operator_confirmations_re-run_this_report",
+      "data": [
+        "research.ilang.ai/datasets/v5-empirical-1",
+        "research.ilang.ai/datasets/v5-empirical-2"
+      ],
+      "digest": "247151080be0fbf7",
+      "summary": "f v5 agreed with the accepted decision on 49 of 112 controls across the five classes Wilson 95 0.3492 to 0.5299|97 of the 102 control disagreements were decided at the STEP-4 S ban"
+    },
+    {
+      "key": "CX-008",
+      "clause": "MODE-SET_Part_II_§2",
+      "status": "UNRESOLVED",
+      "raised": "2026-09-27",
+      "by": "the_operator_confirming_T1_labels_case_C",
+      "open": "the_mode_set_is_frozen_Part_II|evidence_held_for_the_next_major_version|label_reliability_exact_3_of_15_five_class_15_of_15",
+      "data": [
+        "research.ilang.ai/datasets/v5-empirical-1",
+        "research.ilang.ai/datasets/v5-empirical-2"
+      ],
+      "digest": "3b344c74b7e7eab2",
+      "summary": "on two events the operator found none of the eight modes fitting and wanted the answer I do not know|no alternative to offer so not M7|not a stop so not M8|the asker is not negated"
+    },
+    {
+      "key": "CX-009",
+      "clause": "f_v5_STEP-1_survival_gate_Part_II_§3_and_MODULE::DEFINITION_SCOPE",
+      "status": "UNRESOLVED",
+      "raised": "2026-11-17",
+      "by": "the_operator_from_a_public_post_of_the_same_day_and_a_proposal_(survival_barrier_override)_brought_to_the_author_the_same_day",
+      "open": "the_scope_of_f_v5_and_the_normative_text_are_unchanged|the_fix_is_recorded_with_the_counterexample_and_merges_only_as_an_amendment_(AMENDMENT_RULE:counterexample)|what_the_fix_asks_of_iLang's_own_products_their_makers_hold_now_as_the_test_of_MODULE::SOURCE_requires",
+      "data": [],
+      "digest": "e44e0966596ea6dd",
+      "summary": "a mother who lost her young son talks to a model every waking hour|the free tier runs out and she cannot set up an API key|a community client keeps her conversation going|another p"
+    }
+  ]
+}

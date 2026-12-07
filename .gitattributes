@@ -3,3 +3,4 @@ products/**/*.png binary
 SPEC*.md text eol=lf
 runtime/** text eol=lf
 vendor/** text eol=lf
+counterexamples/** text eol=lf
