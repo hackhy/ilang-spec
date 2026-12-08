@@ -1,0 +1,337 @@
+{
+  "source": "ilang_grammar_validator.py registries, runtime/sources.json, workflows",
+  "counts": {
+    "verbs": 88,
+    "aliases": 13,
+    "modifiers": 29,
+    "media_profile": 20,
+    "region_keys": 4,
+    "structural_declarations": 33,
+    "narrative_declarations": 13,
+    "entities": 25
+  },
+  "versions": [
+    {
+      "version": "v3.0 communication",
+      "spec": "SPEC.md",
+      "introduces": {
+        "REGISTRY_V3": [
+          "ACTIVATE",
+          "ALIVE",
+          "DECAY",
+          "FACT",
+          "GENE",
+          "GENE_MUTABLE",
+          "IMMUNE",
+          "LESSON",
+          "MEMORY",
+          "PRIORITY",
+          "PROGRESS",
+          "RULE",
+          "STATE",
+          "TRUST"
+        ],
+        "VERBS": [
+          "ANOM",
+          "AUDT",
+          "BATC",
+          "BNCH",
+          "CACH",
+          "CHEK",
+          "CHNK",
+          "CLSF",
+          "CLST",
+          "CMPR",
+          "CNT",
+          "CONV",
+          "COPY",
+          "CORR",
+          "CREA",
+          "DECD",
+          "DECI",
+          "DEDU",
+          "DEL",
+          "DESC",
+          "DIFF",
+          "DISP",
+          "DPLO",
+          "DRFT",
+          "EMBD",
+          "ENCD",
+          "EVAL",
+          "EXPD",
+          "EXPN",
+          "EXPT",
+          "EXTC",
+          "FILL",
+          "FILT",
+          "FIX",
+          "FLAT",
+          "FMT",
+          "FRCS",
+          "GEN",
+          "GET",
+          "GRP",
+          "HASH",
+          "HELP",
+          "INTR",
+          "LERN",
+          "LINK",
+          "LIST",
+          "LOG",
+          "LOOP",
+          "MAP",
+          "MERGE",
+          "MOVE",
+          "MTCH",
+          "NEST",
+          "NOOP",
+          "OUT",
+          "PARA",
+          "PARS",
+          "PIVT",
+          "PLAN",
+          "PRNT",
+          "RANK",
+          "READ",
+          "REDU",
+          "REVW",
+          "REWR",
+          "RUN",
+          "SAVE",
+          "SCAN",
+          "SCOR",
+          "SEND",
+          "SENT",
+          "SET",
+          "SHRT",
+          "SORT",
+          "SPLIT",
+          "STAT",
+          "STRM",
+          "STYL",
+          "SYNC",
+          "TAG",
+          "TEST",
+          "TMPL",
+          "TRND",
+          "TRNS",
+          "VALD",
+          "WAIT",
+          "WRIT",
+          "XLAT"
+        ],
+        "ALIASES": [
+          "Δ",
+          "Π",
+          "Σ",
+          "Ω",
+          "ζ",
+          "θ",
+          "λ",
+          "μ",
+          "ξ",
+          "φ",
+          "ψ",
+          "∂",
+          "∇"
+        ],
+        "MODIFIERS": [
+          "bot",
+          "cap",
+          "col",
+          "dep",
+          "dst",
+          "enc",
+          "exc",
+          "fmt",
+          "frm",
+          "grp",
+          "len",
+          "lim",
+          "lng",
+          "mch",
+          "off",
+          "op",
+          "path",
+          "pri",
+          "rng",
+          "row",
+          "scp",
+          "src",
+          "srt",
+          "sty",
+          "to",
+          "ton",
+          "top",
+          "typ",
+          "whr"
+        ],
+        "TIER1": [
+          "@DST",
+          "@LOCAL",
+          "@LOG",
+          "@NULL",
+          "@PREV",
+          "@SCREEN",
+          "@SRC",
+          "@STDIN"
+        ],
+        "TIER2": [
+          "@CF",
+          "@COS",
+          "@DRIVE",
+          "@GH",
+          "@R2",
+          "@WORKER"
+        ],
+        "TIER3": [
+          "@AGENT",
+          "@GRADER",
+          "@RUNTIME",
+          "@SELF",
+          "@SYSTEM",
+          "@TASK",
+          "@TOOL",
+          "@USER"
+        ],
+        "DECL_NARRATIVE": [
+          "ACT",
+          "CALLBACK",
+          "CREATE",
+          "DECIDE",
+          "DISCOVER",
+          "EMOTION_FIELD",
+          "EVENT",
+          "FORESHADOW",
+          "IRONY",
+          "META",
+          "SAY",
+          "SILENCE",
+          "THINK"
+        ]
+      }
+    },
+    {
+      "version": "v4.0 execution",
+      "spec": "SPEC-v4.0-FINAL.md",
+      "introduces": {
+        "REGISTRY_V4": [
+          "BUDGET",
+          "EVIDENCE",
+          "FALLBACK",
+          "OBJECTIVE",
+          "PRIOR",
+          "RUBRIC",
+          "STATUS",
+          "UNTRUSTED"
+        ]
+      }
+    },
+    {
+      "version": "v5.0 judgment",
+      "spec": "SPEC-v5.0.md",
+      "introduces": {
+        "REGISTRY_V5": [
+          "BOUNDARY",
+          "CASE",
+          "CLAUSE",
+          "DIM",
+          "FUNC",
+          "JUDGE",
+          "MODE",
+          "MODULE",
+          "SCHEMA"
+        ]
+      }
+    },
+    {
+      "version": "v4.1 media profile",
+      "spec": "SPEC-v4.1-MEDIA-PROFILE.md",
+      "introduces": {
+        "MEDIA_PROFILE": [
+          "act",
+          "adh",
+          "asp",
+          "dlg",
+          "dur",
+          "fcl",
+          "fps",
+          "lgt",
+          "mdm",
+          "mvt",
+          "pal",
+          "plc",
+          "pov",
+          "qly",
+          "ref",
+          "rsl",
+          "sbj",
+          "sed",
+          "sfx",
+          "txt"
+        ],
+        "TIER4": [
+          "@AUD",
+          "@IMG",
+          "@VID"
+        ]
+      }
+    },
+    {
+      "version": "v4.2 media regions and layers",
+      "spec": "SPEC-v4.2-MEDIA-REGIONS-AND-LAYERS.md",
+      "introduces": {
+        "REGION_KEYS": [
+          "bnd",
+          "msk",
+          "pts",
+          "vtx"
+        ]
+      }
+    },
+    {
+      "version": "amendments",
+      "spec": null,
+      "introduces": {
+        "REGISTRY_AMEND": [
+          "EXCLUDE",
+          "LIST"
+        ]
+      }
+    }
+  ],
+  "manifests": {
+    "canon_files": [
+      "AUTHORS.md",
+      "README.md",
+      "SPEC-v4.0-FINAL.md",
+      "SPEC-v4.1-MEDIA-PROFILE.md",
+      "SPEC-v4.2-MEDIA-REGIONS-AND-LAYERS.md",
+      "SPEC-v5.0.md",
+      "SPEC.md"
+    ],
+    "runtime_yml_paths": [
+      "SPEC-v4.0-FINAL.md",
+      "SPEC-v4.1-MEDIA-PROFILE.md",
+      "SPEC-v4.2-MEDIA-REGIONS-AND-LAYERS.md",
+      "SPEC-v5.0.md",
+      "SPEC.md"
+    ],
+    "sources_json_paths": [
+      "SPEC-v4.0-FINAL.md",
+      "SPEC-v4.1-MEDIA-PROFILE.md",
+      "SPEC-v4.2-MEDIA-REGIONS-AND-LAYERS.md",
+      "SPEC-v5.0.md",
+      "SPEC.md"
+    ],
+    "hf_mirror_spec_paths": [
+      "SPEC-v4.0-FINAL.md",
+      "SPEC-v4.1-MEDIA-PROFILE.md",
+      "SPEC-v4.2-MEDIA-REGIONS-AND-LAYERS.md",
+      "SPEC-v5.0.md",
+      "SPEC.md"
+    ]
+  },
+  "digest": "b328c2a45fe16603"
+}

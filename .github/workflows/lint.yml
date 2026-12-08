@@ -69,3 +69,10 @@ jobs:
           python tools/counterexamples.py --selftest
           python tools/counterexamples.py --check
           python tools/counterexamples.py --sensitivity
+      # The registries, the public vocabulary line and the four canon manifests
+      # are kept in step. Advisory prose tensions are reported, never gated.
+      - name: Normative delta graph (registries and manifests)
+        run: |
+          python tools/canon_graph.py --selftest
+          python tools/canon_graph.py --check
+          python tools/canon_graph.py --report
