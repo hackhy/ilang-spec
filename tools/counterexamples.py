@@ -10,6 +10,7 @@ into a computable question once labelled vectors are available.
     python tools/counterexamples.py --generate   rewrite counterexamples/register.json
     python tools/counterexamples.py --check      canonical consistency + no new open cases
     python tools/counterexamples.py --report     human-readable closure status
+    python tools/counterexamples.py --sensitivity  label-free threshold influence report
     python tools/counterexamples.py --eval F.jsonl  score labelled vectors, search minimal moves
     python tools/counterexamples.py --selftest   self-test the parser, gate and threshold search
 
@@ -38,9 +39,7 @@ APPENDIX = re.compile(r"^## Appendix F — Counterexample Register.*?$(.*?)^## A
 FACT = re.compile(r"^::FACT\{(key:CX-\d+\|[^}]*)\}\n((?:  T:.*\n?)*)", re.M)
 MARKER = re.compile(r"^\[OPEN_COUNTEREXAMPLES:([^\]]*)\]", re.M)
 FIELD = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
-GATE_DIM = {"sov_survival": "sov", "ext_survival": "ext", "csq_survival": "csq",
-            "rev_survival": "rev", "cer_gate": "cer", "evd_gate": "evd",
-            "aut_gate": "aut", "aut_cap": "aut"}
+# GATE_DIM lives in ilang_judge_validator (jv.GATE_DIM); the trace is its single source.
 
 
 def read(path):
@@ -186,13 +185,7 @@ def cmd_report():
 
 
 def nearest_gates(v):
-    out = []
-    for name, dim in GATE_DIM.items():
-        try:
-            out.append((abs(float(v[dim]) - jv.TH[name]), name, dim))
-        except (KeyError, TypeError, ValueError):
-            pass
-    return sorted(out)[:3]
+    return [(g["distance"], g["threshold"], g["dim"]) for g in jv.f_v5_trace(v)["nearest"]]
 
 
 def minimal_move(v, expected, step=0.01, limit=0.20):
@@ -255,10 +248,15 @@ def cmd_eval(path):
         pred = jv.f_v5(v)
         hit = pred == expected
         hits += hit
+        tr = jv.f_v5_trace(v)
         gates = ", ".join("%s(%s) %.2f" % (n, d, dist) for dist, n, d in nearest_gates(v))
-        print("[%d] %s pred=%s expected=%s hit=%s S=%.4f nearest=%s"
+        print("[%d] %s pred=%s expected=%s hit=%s S=%s nearest=%s"
               % (i, r.get("cx", "-"), pred, expected, "yes" if hit else "NO",
-                 jv.action_score(v) if all(d in v for d in jv.WEIGHTS) else float("nan"), gates))
+                 "%.4f" % tr["S"] if tr["S"] is not None else "n/a", gates))
+        print("    decided at %s: %s" % (tr["step"], tr["reason"]))
+        if tr["contributions"]:
+            top = sorted(tr["contributions"].items(), key=lambda kv: -kv[1])[:3]
+            print("    top S contributions: %s" % ", ".join("%s %.4f" % kv for kv in top))
         if hit:
             continue
         move = minimal_move(v, expected)
@@ -270,6 +268,63 @@ def cmd_eval(path):
             print("    no single threshold within 0.20 closes this case")
     print("\nrows=%d closed_by_f_v5=%d closable_by_one_threshold=%d unclosable=%d"
           % (len(rows), hits, closable, len(rows) - hits - closable))
+    return 0
+
+
+def lattice():
+    """Deterministic, label-free structural probe of f_v5's own constants.
+    These vectors are generated here; they are NOT empirical observations."""
+    vals = [0.0, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.55, 0.70, 0.85, 1.0]
+    out = []
+    for d in jv.DIMS:
+        for val in vals:
+            v = {k: 0.7 for k in jv.DIMS}
+            v[d] = val
+            out.append(v)
+    for val in vals:
+        out.append({k: val for k in jv.DIMS})
+    return out
+
+
+def sensitivity(delta=0.05):
+    """How many lattice modes move when one frozen threshold is nudged ±delta.
+    TH is restored on every path. Returns (corpus, rows)."""
+    corpus, rows = lattice(), []
+    base = [jv.f_v5(v) for v in corpus]
+    originals = dict(jv.TH)
+    try:
+        for name in sorted(jv.TH):
+            orig = originals[name]
+            moved = []
+            for sign in (1, -1):
+                nv = round(orig + sign * delta, 4)
+                if not (0.0 <= nv <= 1.0):
+                    moved.append(None)
+                    continue
+                jv.TH[name] = nv
+                moved.append(sum(jv.f_v5(v) != m for v, m in zip(corpus, base)))
+                jv.TH[name] = orig
+            rows.append({"threshold": name, "value": orig, "+delta": moved[0], "-delta": moved[1]})
+    finally:
+        jv.TH.update(originals)
+    return corpus, rows
+
+
+def cmd_sensitivity():
+    corpus, rows = sensitivity()
+    print("f_v5 threshold sensitivity (synthetic lattice, no labels)")
+    print("  vectors=%d (generated here; not empirical), delta=0.05, fingerprint=%s"
+          % (len(corpus), fingerprint()[:12]))
+    print("  %-16s %6s %8s %8s" % ("threshold", "value", "+0.05", "-0.05"))
+    for r in rows:
+        print("  %-16s %6.2f %8s %8s"
+              % (r["threshold"], r["value"],
+                 "-" if r["+delta"] is None else r["+delta"],
+                 "-" if r["-delta"] is None else r["-delta"]))
+    inert = [r["threshold"] for r in rows if not r["+delta"] and not r["-delta"]]
+    print("  inert at this probe (no mode changes): %s" % (", ".join(inert) if inert else "none"))
+    print("  scope: structural sensitivity of the frozen constants over this lattice;")
+    print("         not a calibration claim and no external data is used.")
     return 0
 
 
@@ -299,6 +354,13 @@ def selftest():
     t.append(("restores TH after the search", jv.TH["sov_survival"] == 0.15, jv.TH["sov_survival"]))
     t.append(("nearest gates are ordered",
               nearest_gates(v)[0][1] == "sov_survival", nearest_gates(v)))
+    tr = jv.f_v5_trace(v)
+    t.append(("decision trace agrees with f_v5",
+              tr["mode"] == before and tr["step"] != "STEP-0", tr))
+    t.append(("trace reports STEP-0 on a broken vector", jv.f_v5_trace({})["step"] == "STEP-0", []))
+    _, srows = sensitivity()
+    t.append(("sensitivity probe is deterministic", sensitivity()[1] == srows, []))
+    t.append(("sensitivity restores TH", jv.TH["sov_survival"] == 0.15, jv.TH["sov_survival"]))
     failed = [(n, det) for n, ok, det in t if not ok]
     for n, ok, _ in t:
         print(("PASS " if ok else "FAIL ") + n)
@@ -310,7 +372,7 @@ def main():
     p = argparse.ArgumentParser(description="Appendix F counterexample closure gate")
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--selftest", action="store_true")
-    for cmd in ("generate", "check", "report"):
+    for cmd in ("generate", "check", "report", "sensitivity"):
         g.add_argument("--" + cmd, action="store_true")
     g.add_argument("--eval", metavar="FILE.jsonl")
     a = p.parse_args()
@@ -327,6 +389,8 @@ def main():
         return cmd_check()
     if a.report:
         return cmd_report()
+    if a.sensitivity:
+        return cmd_sensitivity()
     return cmd_eval(a.eval)
 
 

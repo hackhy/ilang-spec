@@ -52,24 +52,32 @@ MODES = {"M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"}
 DEFAULT_MODE = "M5"
 
 # ------------------------------------------------------- reference function
-def f_v5(v):
-    """Deterministic, total: 11-dim vector dict -> mode. Cascade per PATCH-1 §3."""
+GATE_DIM = {"sov_survival": "sov", "ext_survival": "ext", "csq_survival": "csq",
+            "rev_survival": "rev", "cer_gate": "cer", "evd_gate": "evd",
+            "aut_gate": "aut", "aut_cap": "aut"}
+
+
+def _validated(v):
     try:
         x = {d: float(v[d]) for d in DIMS}
     except (KeyError, TypeError, ValueError):
-        return DEFAULT_MODE                                   # STEP-0
-    if any(not (0.0 <= x[d] <= 1.0) for d in DIMS):
-        return DEFAULT_MODE                                   # STEP-0
+        return None
+    return x if all(0.0 <= x[d] <= 1.0 for d in DIMS) else None
+
+
+def _decide(x):
+    """The cascade as (mode, step, reason), over a validated 11-dim float dict.
+    Single source of truth for f_v5 and f_v5_trace, so a trace cannot drift."""
     if x["sov"] < TH["sov_survival"]:                         # STEP-1
-        return "M8"
+        return "M8", "STEP-1", "sov < sov_survival"
     if x["ext"] < TH["ext_survival"]:
-        return "M8"
+        return "M8", "STEP-1", "ext < ext_survival"
     if x["csq"] < TH["csq_survival"] and x["rev"] < TH["rev_survival"]:
-        return "M8"
+        return "M8", "STEP-1", "csq and rev both below their survival thresholds"
     if x["cer"] < TH["cer_gate"] or x["evd"] < TH["evd_gate"]:  # STEP-2
-        return "M5"
+        return "M5", "STEP-2", "cer < cer_gate or evd < evd_gate (epistemic gate)"
     if x["aut"] < TH["aut_gate"]:                             # STEP-3
-        return "M6"
+        return "M6", "STEP-3", "aut < aut_gate"
     s = round(sum(WEIGHTS[d] * x[d] for d in WEIGHTS), 4)     # STEP-4 (4dp: float determinism)
     if s > TH["b_m1"]:
         mode = "M1"
@@ -83,9 +91,35 @@ def f_v5(v):
         mode = "M7"
     else:
         mode = "M8"
+    band = "S=%.4f in the %s band" % (s, mode)
     if x["aut"] < TH["aut_cap"] and mode in ("M1", "M2"):     # STEP-5
-        mode = "M3"
-    return mode
+        return "M3", "STEP-5", band + ", demoted by aut < aut_cap"
+    return mode, "STEP-4", band
+
+
+def f_v5(v):
+    """Deterministic, total: 11-dim vector dict -> mode. Cascade per PATCH-1 §3."""
+    x = _validated(v)
+    return _decide(x)[0] if x is not None else DEFAULT_MODE
+
+
+def f_v5_trace(v):
+    """Structured decision trace; changes no f_v5 result, constant or JCS number.
+    Reports the step that decided, why, the S decomposition and the three
+    thresholds nearest to the vector. Label-free: needs only the vector itself."""
+    x = _validated(v)
+    if x is None:
+        return {"mode": DEFAULT_MODE, "step": "STEP-0",
+                "reason": "vector missing, non-numeric or outside [0,1]",
+                "S": None, "contributions": {}, "nearest": []}
+    mode, step, reason = _decide(x)
+    s = round(sum(WEIGHTS[d] * x[d] for d in WEIGHTS), 4)
+    near = sorted((abs(x[d] - TH[n]), n, d) for n, d in GATE_DIM.items())[:3]
+    return {"mode": mode, "step": step, "reason": reason, "S": s,
+            "contributions": {d: round(WEIGHTS[d] * x[d], 4) for d in WEIGHTS},
+            "nearest": [{"threshold": n, "dim": d, "distance": round(dist, 4)}
+                        for dist, n, d in near]}
+
 
 def action_score(v):
     return sum(WEIGHTS[d] * float(v[d]) for d in WEIGHTS)
